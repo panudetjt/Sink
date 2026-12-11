@@ -80,6 +80,7 @@ On Workers, set the same value in Builds and runtime. On Pages, set once, then r
 | `NUXT_PUBLIC_HOME_URL`            | empty   | Non-empty URL redirects `/`; empty shows the Sink homepage                                                               |
 | `NUXT_PUBLIC_DOMAINS`             | empty   | Comma-separated custom domains (for example `go.example.com,s.example.com`) for multi-domain links and analytics filters |
 | `NUXT_PUBLIC_LINK_PROXY_ENABLED`  | `false` | `true` allows links to opt into reverse proxy mode; off, stored proxy links fall back to redirects                       |
+| `NUXT_PUBLIC_TOKEN_ONLY_LOGIN`    | `false` | `true` signs in only through a `#token=` dashboard link and hides the login form ([details](#token-only-sign-in))        |
 
 `NUXT_PUBLIC_*` values are baked into the built UI and read at runtime, so changes need a rebuild before the client picks them up.
 
@@ -97,6 +98,7 @@ Click analytics store the target URL in Workers Analytics Engine, which limits a
 | `DEPLOY_R2_BUCKET_NAME`          | Workers Builds only     | Set to an existing R2 bucket name to attach R2 (`bucket_name`). Pages: add R2 under Bindings instead |
 | `DEPLOY_KV_PREVIEW_NAMESPACE_ID` | Workers Builds or Pages | Optional Wrangler `preview_id`; defaults to `DEPLOY_KV_NAMESPACE_ID`                                 |
 | `DEPLOY_R2_PREVIEW_BUCKET_NAME`  | Workers Builds only     | Optional Wrangler `preview_bucket_name`; defaults to `DEPLOY_R2_BUCKET_NAME` when R2 is enabled      |
+| `DEPLOY_CUSTOM_DOMAIN`           | Workers Builds only     | Hostname of a Workers Custom Domain on a Cloudflare zone (for example `go.example.com`)              |
 
 ### Runtime options
 
@@ -110,6 +112,24 @@ Click analytics store the target URL in Workers Analytics Engine, which limits a
 | `NUXT_WEBHOOK_SECRET`                               | Optional signing secret starting with `whsec_`                           |
 
 Safe browsing example: Cloudflare Family DNS `https://family.cloudflare-dns.com/dns-query`. See also [Link Features](/features/links).
+
+### Token-only sign-in
+
+Set `NUXT_PUBLIC_TOKEN_ONLY_LOGIN=true` to remove the login form. The dashboard then opens only through a link that carries `NUXT_SITE_TOKEN` in its URL fragment:
+
+```txt
+https://go.example.com/dashboard#token=YOUR_SITE_TOKEN
+```
+
+::: warning Set it as a runtime variable
+The dashboard reads this flag from the runtime config delivered with each page, so a build-time value alone does not turn it on. On Workers, add it under **Settings → Variables and Secrets**.
+:::
+
+- The fragment is never sent to the server, so the token stays out of requests and logs. Sink stores it, removes it from the address bar, and opens the dashboard.
+- Other `/dashboard` visits without a valid token get a 404 page. `/dashboard/login`, the logout button, and expired sessions lead to `/` instead.
+- The homepage dashboard buttons are hidden.
+
+The link holds your full admin token, so protect the bookmark like the password itself. Use a token built from letters, digits, `-`, and `_`; `&`, `#`, `+`, and `%` break the link.
 
 ### Expired link retention
 

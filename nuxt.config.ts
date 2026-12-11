@@ -51,6 +51,7 @@ export default defineNuxtConfig({
       homeURL: process.env.NUXT_HOME_URL || '',
       domains: '',
       linkProxyEnabled: false,
+      tokenOnlyLogin: false,
     },
   },
   routeRules: {

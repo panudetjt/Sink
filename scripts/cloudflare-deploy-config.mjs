@@ -27,6 +27,15 @@ const optionalName = z.preprocess(
   z.string().trim().min(1).optional(),
 )
 
+// Workers Custom Domains match an exact hostname, so reject schemes, paths, ports, and wildcards.
+const optionalHostname = z.preprocess(
+  value => typeof value === 'string' && value.trim() === '' ? undefined : value,
+  z.string().trim().min(1).refine(
+    value => !/[\s:/*?#]/.test(value),
+    { message: 'Expected a bare hostname such as go.example.com (no scheme, path, port, or wildcard)' },
+  ).optional(),
+)
+
 const deployEnvSchema = z.object({
   DEPLOY_D1_DATABASE_ID: requiredEnv,
   DEPLOY_KV_NAMESPACE_ID: requiredEnv,
@@ -37,6 +46,8 @@ const deployEnvSchema = z.object({
   // Optional Wrangler preview bucket; falls back to DEPLOY_R2_BUCKET_NAME when R2 is enabled
   DEPLOY_R2_PREVIEW_BUCKET_NAME: optionalName,
   DEPLOY_ANALYTICS_DATASET: defaultName,
+  // Optional Workers Custom Domain; the zone must be on Cloudflare
+  DEPLOY_CUSTOM_DOMAIN: optionalHostname,
 })
 
 export function parseDeployEnv(rawEnv) {
@@ -117,6 +128,10 @@ export function applyDeployConfig(config, env) {
   }
   else {
     config.r2_buckets = config.r2_buckets.filter(({ binding }) => binding !== 'R2')
+  }
+
+  if (env.DEPLOY_CUSTOM_DOMAIN) {
+    config.routes = [{ pattern: env.DEPLOY_CUSTOM_DOMAIN, custom_domain: true }]
   }
 
   return config

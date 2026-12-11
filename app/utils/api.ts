@@ -3,11 +3,13 @@ import { getAuthToken, removeAuthToken } from '@/utils/auth-token'
 
 type APIOptions = Omit<NitroFetchOptions<NitroFetchRequest>, 'headers'> & {
   headers?: Record<string, string>
+  /** Set to false when the caller handles a 401 itself instead of loading `/dashboard/login`. */
+  redirectToLogin?: boolean
 }
 
 export function useAPI<T = unknown>(api: string, options?: APIOptions): Promise<T>
 export async function useAPI(api: string, options?: APIOptions): Promise<unknown> {
-  const { headers, ...fetchOptions } = options ?? {}
+  const { headers, redirectToLogin = true, ...fetchOptions } = options ?? {}
   const requestOptions: NitroFetchOptions<NitroFetchRequest> = {
     ...fetchOptions,
     headers: {
@@ -23,7 +25,7 @@ export async function useAPI(api: string, options?: APIOptions): Promise<unknown
   catch (error: unknown) {
     if (typeof error === 'object' && error !== null && 'status' in error && error.status === 401) {
       removeAuthToken()
-      if (import.meta.client && window.location.pathname !== '/dashboard/login')
+      if (redirectToLogin && import.meta.client && window.location.pathname !== '/dashboard/login')
         window.location.assign('/dashboard/login')
     }
     throw error

@@ -4,6 +4,7 @@ import { GitHubIcon, XIcon } from 'vue3-simple-icons'
 import heroUrl from '@/assets/images/hero.svg?url'
 
 const { title, description, github, twitter } = useAppConfig()
+const tokenOnlyLogin = isTokenOnlyLogin(useRuntimeConfig().public.tokenOnlyLogin)
 </script>
 
 <template>
@@ -74,6 +75,7 @@ const { title, description, github, twitter } = useAppConfig()
             "
           >
             <Button
+              v-if="!tokenOnlyLogin"
               as-child
               size="lg"
             >
