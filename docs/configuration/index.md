@@ -98,6 +98,7 @@ Click analytics store the target URL in Workers Analytics Engine, which limits a
 | `DEPLOY_R2_BUCKET_NAME`          | Workers Builds only     | Set to an existing R2 bucket name to attach R2 (`bucket_name`). Pages: add R2 under Bindings instead |
 | `DEPLOY_KV_PREVIEW_NAMESPACE_ID` | Workers Builds or Pages | Optional Wrangler `preview_id`; defaults to `DEPLOY_KV_NAMESPACE_ID`                                 |
 | `DEPLOY_R2_PREVIEW_BUCKET_NAME`  | Workers Builds only     | Optional Wrangler `preview_bucket_name`; defaults to `DEPLOY_R2_BUCKET_NAME` when R2 is enabled      |
+| `DEPLOY_CUSTOM_DOMAIN`           | Workers Builds only     | Hostname of a Workers Custom Domain on a Cloudflare zone (for example `go.example.com`)              |
 
 ### Runtime options
 

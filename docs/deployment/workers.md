@@ -44,8 +44,11 @@ Set all `DEPLOY_*` variables in **Settings → Build → Variables and secrets**
 | `DEPLOY_R2_PREVIEW_BUCKET_NAME`  | Optional Wrangler preview R2 → `preview_bucket_name` (defaults to `DEPLOY_R2_BUCKET_NAME`) |
 | `DEPLOY_D1_DATABASE_NAME`        | Optional; default `sink`                                                                   |
 | `DEPLOY_ANALYTICS_DATASET`       | Optional; default `sink` (keep in sync with `NUXT_DATASET` if you change it)               |
+| `DEPLOY_CUSTOM_DOMAIN`           | Optional Workers Custom Domain hostname (for example `go.example.com`) → `routes`          |
 
 `pnpm deploy:worker` generates gitignored `wrangler.deploy.jsonc` from these values, updates the D1 schema, then deploys. When you connect the repo, Cloudflare creates a deploy token — no extra credential to paste.
+
+To serve Sink on your own hostname, set `DEPLOY_CUSTOM_DOMAIN`. The domain must be a zone in the same Cloudflare account. Each deploy attaches it as a [Custom Domain](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/), which creates the DNS record and certificate and turns off the `*.workers.dev` hostname. You can also add the domain later under **Settings → Domains & Routes**.
 
 ## 3. App settings (login password and more)
 
