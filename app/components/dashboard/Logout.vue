@@ -17,6 +17,7 @@ const slots = defineSlots<{
 
 const open = defineModel<boolean>('open', { default: false })
 const { authMethod, accessEnabled, clearAuthSession } = useAuthSession()
+const tokenOnlyLogin = isTokenOnlyLogin(useRuntimeConfig().public.tokenOnlyLogin)
 
 function logOut() {
   const method = authMethod.value || (getAuthToken() ? 'site-token' : 'access-user')
@@ -29,7 +30,8 @@ function logOut() {
     return
   }
 
-  navigateTo('/dashboard/login')
+  // Token-only mode has no login page to return to.
+  navigateTo(tokenOnlyLogin ? '/' : '/dashboard/login')
 }
 </script>
 

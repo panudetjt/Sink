@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const { documentation } = useAppConfig()
+const tokenOnlyLogin = isTokenOnlyLogin(useRuntimeConfig().public.tokenOnlyLogin)
 </script>
 
 <template>
@@ -44,6 +45,7 @@ const { documentation } = useAppConfig()
             </Button>
 
             <Button
+              v-if="!tokenOnlyLogin"
               as-child
               size="lg"
               variant="outline"
